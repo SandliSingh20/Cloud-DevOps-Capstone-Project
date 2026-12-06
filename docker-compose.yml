@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    image: ${DOCKER_IMAGE:-taskflow:local}
+    ports:
+      - "3000:3000"
+    env_file: .env
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: always
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+    restart: always
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:
